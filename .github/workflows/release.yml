@@ -50,4 +50,4 @@ jobs:
           notes="release-notes/$ver.md"
           [ -f "$notes" ] || { echo "AutoDarkModeX $ver" > /tmp/notes.md; notes=/tmp/notes.md; }
           gh release create "v$ver" "AutoDarkModeX-Setup-$ver.exe" --target "$GITHUB_SHA" \
-            --title "AutoDarkModeX $ver" --notes-file "$notes" --latest
+            --title "Auto Dark Mode X $ver" --notes-file "$notes" --latest

@@ -66,7 +66,7 @@ namespace AutoDarkMode
         static L()
         {
             // order: EN, RU, FR, NL, DE, UK (Ukrainian), ES (Spanish), IT, PT (Brazilian), PL, TR
-            A("title", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX", "AutoDarkModeX");
+            A("title", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X", "Auto Dark Mode X");
             A("light", "Light", "Светлая", "Clair", "Licht", "Hell", "Світла", "Claro", "Chiaro", "Claro", "Jasny", "Açık");
             A("dark", "Dark", "Тёмная", "Sombre", "Donker", "Dunkel", "Темна", "Oscuro", "Scuro", "Escuro", "Ciemny", "Koyu");
             A("auto", "Auto", "Авто", "Auto", "Auto", "Auto", "Авто", "Auto", "Auto", "Auto", "Auto", "Otomatik");

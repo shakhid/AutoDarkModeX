@@ -3,6 +3,7 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 
 !define APPNAME   "AutoDarkModeX"
+!define DISPNAME  "Auto Dark Mode X"
 !define APPEXE    "AutoDarkModeX.exe"
 !ifndef APPVER
   !define APPVER "0.0"
@@ -17,15 +18,15 @@ SetCompressor /SOLID lzma
 !define OLDKEY    "Software\Microsoft\Windows\CurrentVersion\Uninstall\AutoDarkMode"
 !define OLDEXE    "AutoDarkMode.exe"
 
-Name "${APPNAME}"
+Name "${DISPNAME}"
 OutFile "AutoDarkModeX-Setup-${APPVER}.exe"
 ; standard location; the user can pick another folder on the directory page
 InstallDir "$PROGRAMFILES64\${APPNAME}"
 BrandingText "${COPYRIGHT}"
 
 VIProductVersion "${APPVER4}"
-VIAddVersionKey "ProductName"     "${APPNAME} Setup"
-VIAddVersionKey "FileDescription" "${APPNAME} Installer"
+VIAddVersionKey "ProductName"     "${DISPNAME} Setup"
+VIAddVersionKey "FileDescription" "${DISPNAME} Installer"
 VIAddVersionKey "FileVersion"     "${APPVER}"
 VIAddVersionKey "ProductVersion"  "${APPVER}"
 VIAddVersionKey "CompanyName"     "${PUBLISHER}"
@@ -70,17 +71,17 @@ Var LegacyDir
 !insertmacro MUI_LANGUAGE "Polish"
 !insertmacro MUI_LANGUAGE "Turkish"
 
-LangString RUNTEXT ${LANG_ENGLISH} "Launch AutoDarkModeX"
-LangString RUNTEXT ${LANG_RUSSIAN} "Запустить AutoDarkModeX"
-LangString RUNTEXT ${LANG_FRENCH}  "Lancer AutoDarkModeX"
-LangString RUNTEXT ${LANG_DUTCH}   "AutoDarkModeX starten"
-LangString RUNTEXT ${LANG_GERMAN}  "AutoDarkModeX starten"
-LangString RUNTEXT ${LANG_UKRAINIAN} "Запустити AutoDarkModeX"
-LangString RUNTEXT ${LANG_SPANISH} "Iniciar AutoDarkModeX"
-LangString RUNTEXT ${LANG_ITALIAN} "Avvia AutoDarkModeX"
-LangString RUNTEXT ${LANG_PORTUGUESEBR} "Iniciar o AutoDarkModeX"
-LangString RUNTEXT ${LANG_POLISH} "Uruchom AutoDarkModeX"
-LangString RUNTEXT ${LANG_TURKISH} "AutoDarkModeX'i başlat"
+LangString RUNTEXT ${LANG_ENGLISH} "Launch Auto Dark Mode X"
+LangString RUNTEXT ${LANG_RUSSIAN} "Запустить Auto Dark Mode X"
+LangString RUNTEXT ${LANG_FRENCH}  "Lancer Auto Dark Mode X"
+LangString RUNTEXT ${LANG_DUTCH}   "Auto Dark Mode X starten"
+LangString RUNTEXT ${LANG_GERMAN}  "Auto Dark Mode X starten"
+LangString RUNTEXT ${LANG_UKRAINIAN} "Запустити Auto Dark Mode X"
+LangString RUNTEXT ${LANG_SPANISH} "Iniciar Auto Dark Mode X"
+LangString RUNTEXT ${LANG_ITALIAN} "Avvia Auto Dark Mode X"
+LangString RUNTEXT ${LANG_PORTUGUESEBR} "Iniciar o Auto Dark Mode X"
+LangString RUNTEXT ${LANG_POLISH} "Uruchom Auto Dark Mode X"
+LangString RUNTEXT ${LANG_TURKISH} "Auto Dark Mode X'i başlat"
 
 LangString STARTUPTEXT ${LANG_ENGLISH} "Start with Windows"
 LangString STARTUPTEXT ${LANG_RUSSIAN} "Запускать вместе с Windows"
@@ -193,10 +194,11 @@ Section "Install"
     Call EnableAutostart
 
   ; Desktop shortcut
-  CreateShortCut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  Delete "$DESKTOP\${APPNAME}.lnk"
+  CreateShortCut "$DESKTOP\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
 
   ; Add / Remove Programs entry
-  WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${APPNAME}"
+  WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${DISPNAME}"
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayVersion"  "${APPVER}"
   WriteRegStr   HKLM "${UNINSTKEY}" "Publisher"       "${PUBLISHER}"
   WriteRegStr   HKLM "${UNINSTKEY}" "InstallLocation" "$INSTDIR"
@@ -214,6 +216,7 @@ Section "Uninstall"
   Sleep 400
 
   Delete "$DESKTOP\${APPNAME}.lnk"
+  Delete "$DESKTOP\${DISPNAME}.lnk"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "AutoDarkModeX"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "AutoDarkModeX"
   RMDir /r "$APPDATA\AutoDarkModeX"

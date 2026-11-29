@@ -1,15 +1,15 @@
-# AutoDarkModeX
+# Auto Dark Mode X
 
 Automatically switches Windows between light and dark theme — by sunrise and sunset at your location, or at times you choose.
 
 <p align="center">
-  <img src="assets/screenshots/main-light.png" width="380" alt="AutoDarkModeX in the light theme">
-  <img src="assets/screenshots/main-dark.png" width="380" alt="AutoDarkModeX in the dark theme">
+  <img src="assets/screenshots/main-light.png" width="380" alt="Auto Dark Mode X in the light theme">
+  <img src="assets/screenshots/main-dark.png" width="380" alt="Auto Dark Mode X in the dark theme">
 </p>
 
 ## About
 
-AutoDarkModeX is a small, free Windows app that keeps your system in the right theme for the time of day. In the morning Windows turns light, in the evening it turns dark — the taskbar, the Start menu and your apps — without you having to open Settings.
+Auto Dark Mode X is a small, free Windows app that keeps your system in the right theme for the time of day. In the morning Windows turns light, in the evening it turns dark — the taskbar, the Start menu and your apps — without you having to open Settings.
 
 Pick **Auto** and the app follows the sun: it works out sunrise and sunset for your city every day, so the switch moves with the seasons and with summer and winter time. Prefer fixed hours? Switch the schedule to **Time** and set your own. **Light** and **Dark** keep one theme until you change it back.
 
