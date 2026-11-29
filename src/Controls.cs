@@ -650,6 +650,7 @@ namespace AutoDarkMode
     {
         public int Hour, Minute;
         int part;
+        int pending = -1;   // first digit typed into the selected part, waiting for the second one
         public event EventHandler Changed;
         Font big = new Font("Segoe UI Semibold", 10f);
 
@@ -657,26 +658,54 @@ namespace AutoDarkMode
 
         int ArrowW() { return Pal.P(26); }
 
+        void Fire() { Invalidate(); if (Changed != null) Changed(this, EventArgs.Empty); }
+
+        // A half-typed value is kept as the single digit, e.g. "1" -> 01 or :01.
+        void Commit()
+        {
+            if (pending < 0) return;
+            if (part == 0) Hour = pending; else Minute = pending;
+            pending = -1;
+            Fire();
+        }
+
+        void Select(int p) { if (p != part) Commit(); part = p; Invalidate(); }
+
         void Step(int dir)
         {
-            int minStep = (Control.ModifierKeys & Keys.Control) != 0 ? 1 : 5;
+            Commit();
             if (part == 0) Hour = (Hour + dir + 24) % 24;
-            else Minute = ((Minute + dir * minStep) % 60 + 60) % 60;
-            Invalidate();
-            if (Changed != null) Changed(this, EventArgs.Empty);
+            else Minute = ((Minute + dir) % 60 + 60) % 60;
+            Fire();
+        }
+
+        // Typing digits: two digits fill the part (hours then jump to minutes); a first digit that
+        // cannot start a two-digit value (3-9 for hours, 6-9 for minutes) is taken at once.
+        void Digit(int d)
+        {
+            int max = part == 0 ? 23 : 59;
+            if (pending < 0)
+            {
+                if (d * 10 > max) { pending = d; Commit(); if (part == 0) part = 1; Invalidate(); }
+                else { pending = d; Invalidate(); }
+                return;
+            }
+            int v = Math.Min(max, pending * 10 + d);
+            pending = -1;
+            if (part == 0) { Hour = v; Fire(); part = 1; Invalidate(); }
+            else { Minute = v; Fire(); }
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e); Focus();
             if (e.X > Width - ArrowW()) Step(e.Y < Height / 2 ? 1 : -1);
-            else part = e.X < (Width - ArrowW()) / 2 ? 0 : 1;
-            Invalidate();
+            else Select(e.X < (Width - ArrowW()) / 2 ? 0 : 1);
         }
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (!Focused) { Focus(); part = e.X < (Width - ArrowW()) / 2 ? 0 : 1; }
+            if (!Focused) { Focus(); Select(e.X < (Width - ArrowW()) / 2 ? 0 : 1); }
             Step(e.Delta > 0 ? 1 : -1);
         }
         protected override bool IsInputKey(Keys k)
@@ -688,11 +717,20 @@ namespace AutoDarkMode
             base.OnKeyDown(e);
             if (e.KeyCode == Keys.Up) { Step(1); e.Handled = true; }
             else if (e.KeyCode == Keys.Down) { Step(-1); e.Handled = true; }
-            else if (e.KeyCode == Keys.Left) { part = 0; Invalidate(); e.Handled = true; }
-            else if (e.KeyCode == Keys.Right) { part = 1; Invalidate(); e.Handled = true; }
+            else if (e.KeyCode == Keys.Left) { Select(0); e.Handled = true; }
+            else if (e.KeyCode == Keys.Right) { Select(1); e.Handled = true; }
+            else if (e.KeyCode == Keys.Enter) { Commit(); e.Handled = true; }
+            else if (e.KeyCode == Keys.Escape) { pending = -1; Invalidate(); e.Handled = true; }
+            else if (e.KeyCode == Keys.Back) { if (pending >= 0) pending = -1; else Select(0); Invalidate(); e.Handled = true; }
+        }
+        protected override void OnKeyPress(KeyPressEventArgs e)
+        {
+            base.OnKeyPress(e);
+            if (e.KeyChar >= '0' && e.KeyChar <= '9') { Digit(e.KeyChar - '0'); e.Handled = true; }
+            else if (e.KeyChar == ':' || e.KeyChar == '.' || e.KeyChar == ' ') { Select(1); e.Handled = true; }
         }
         protected override void OnGotFocus(EventArgs e) { base.OnGotFocus(e); Invalidate(); }
-        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Invalidate(); }
+        protected override void OnLostFocus(EventArgs e) { base.OnLostFocus(e); Commit(); Invalidate(); }
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -703,14 +741,16 @@ namespace AutoDarkMode
             float aw = ArrowW(), cx = (Width - aw) / 2f;
             Color hc = Focused && part == 0 ? Pal.Accent : Pal.Text;
             Color mc = Focused && part == 1 ? Pal.Accent : Pal.Text;
+            string hs = Focused && part == 0 && pending >= 0 ? pending + "_" : Hour.ToString("00");
+            string ms = Focused && part == 1 && pending >= 0 ? pending + "_" : Minute.ToString("00");
             using (var sf = new StringFormat(StringFormat.GenericTypographic) { LineAlignment = StringAlignment.Center })
             {
                 sf.Alignment = StringAlignment.Far;
-                using (var b = new SolidBrush(hc)) g.DrawString(Hour.ToString("00"), big, b, new RectangleF(0, 0, cx - Pal.F(4), Height), sf);
+                using (var b = new SolidBrush(hc)) g.DrawString(hs, big, b, new RectangleF(0, 0, cx - Pal.F(4), Height), sf);
                 sf.Alignment = StringAlignment.Center;
                 using (var b = new SolidBrush(Pal.Sub)) g.DrawString(":", big, b, new RectangleF(cx - Pal.F(4), 0, Pal.F(8), Height), sf);
                 sf.Alignment = StringAlignment.Near;
-                using (var b = new SolidBrush(mc)) g.DrawString(Minute.ToString("00"), big, b, new RectangleF(cx + Pal.F(4), 0, cx, Height), sf);
+                using (var b = new SolidBrush(mc)) g.DrawString(ms, big, b, new RectangleF(cx + Pal.F(4), 0, cx, Height), sf);
             }
             float ax = Width - aw / 2f - Pal.F(2);
             Gfx.Chevron(g, new PointF(ax, Height * 0.36f), Pal.F(3.5), Pal.Sub, Pal.F(1.4), true);
