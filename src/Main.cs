@@ -623,11 +623,7 @@ namespace AutoDarkMode
                 }
             }
             catch { }
-            ThreadPool.QueueUserWorkItem(delegate
-            {
-                UIntPtr res;
-                try { Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, UIntPtr.Zero, "ImmersiveColorSet", 2, 3000, out res); } catch { }
-            });
+            ThreadPool.QueueUserWorkItem(delegate { Notify(); });
         }
 
         Plan Compute(DateTime now)
@@ -677,8 +673,8 @@ namespace AutoDarkMode
                     // happens right after the theme notice the taskbar can keep the old colours
                     if (S.Wall) Wallpaper.Apply(desired ? S.WallLight : S.WallDark);
                     WriteTheme(desired);
-                    if (changed && !force) ReapplyLater(5000, 30000);
-                    else if (changed || !wasOk) CheckTaskbarLater(2500, 7000, 15000);
+                    if (changed && !force) { ReapplyLater(5000, 30000); CheckTaskbarLater(60000, 180000, 600000); }
+                    else if (changed || !wasOk) CheckTaskbarLater(2500, 7000, 15000, 60000, 180000);
                 }
                 return p;
             }
@@ -744,8 +740,8 @@ namespace AutoDarkMode
             if (!light.HasValue || light.Value == want) return;
             lock (evalLock)
             {
-                SetSystemTheme(!want); Notify(); Thread.Sleep(700);
-                SetSystemTheme(want); Notify();
+                SetSystemTheme(!want); Notify(false); Thread.Sleep(700);
+                SetSystemTheme(want); Notify(false);
             }
         }
 
@@ -754,10 +750,28 @@ namespace AutoDarkMode
             try { using (var k = Registry.CurrentUser.CreateSubKey(PersonalizeKey)) k.SetValue("SystemUsesLightTheme", light ? 1 : 0, RegistryValueKind.DWord); } catch { }
         }
 
-        static void Notify()
+        // Tells Windows the theme changed. The taskbars get the notice directly first: a broadcast goes to
+        // every window one by one, and one slow program can make it give up before Explorer gets it -
+        // then the apps turn dark but the taskbar stays light.
+        static void Notify(bool broadcast = true)
         {
             UIntPtr res;
-            try { Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, UIntPtr.Zero, "ImmersiveColorSet", 2, 3000, out res); } catch { }
+            try
+            {
+                foreach (string cls in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
+                {
+                    IntPtr w = IntPtr.Zero;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        w = Native.FindWindowEx(IntPtr.Zero, w, cls, null);
+                        if (w == IntPtr.Zero) break;
+                        Native.SendMessageTimeout(w, 0x001A, UIntPtr.Zero, "ImmersiveColorSet", 2, 2000, out res);
+                    }
+                }
+            }
+            catch { }
+            if (broadcast)
+                try { Native.SendMessageTimeout((IntPtr)0xffff, 0x001A, UIntPtr.Zero, "ImmersiveColorSet", 2, 5000, out res); } catch { }
         }
 
         // Samples a few pixels of the taskbar's empty area: light (true), dark (false) or unknown (null,

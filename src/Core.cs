@@ -36,6 +36,8 @@ namespace AutoDarkMode
         public static extern IntPtr GetStockObject(int i);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
         public static extern IntPtr FindWindow(string cls, string title);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        public static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string title);
         [DllImport("user32.dll")]
         public static extern bool GetWindowRect(IntPtr h, out RECT r);
         [DllImport("user32.dll")]
