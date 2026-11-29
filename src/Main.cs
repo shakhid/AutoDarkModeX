@@ -489,11 +489,13 @@ namespace AutoDarkMode
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
             SavePosition();
-            if (!exiting && S.Tray && e.CloseReason == CloseReason.UserClosing)
+            // The close button only hides the window: the app keeps switching the theme in the background.
+            // Opening the shortcut again shows the window; "Exit" in the tray menu really quits.
+            if (!exiting && e.CloseReason == CloseReason.UserClosing)
             {
                 e.Cancel = true;
                 Hide();
-                ShowHint();
+                if (S.Tray) ShowHint();
             }
             else
             {
