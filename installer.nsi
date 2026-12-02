@@ -196,6 +196,7 @@ Section "Install"
   ; Desktop shortcut
   Delete "$DESKTOP\${APPNAME}.lnk"
   CreateShortCut "$DESKTOP\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  CreateShortCut "$SMPROGRAMS\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
 
   ; Add / Remove Programs entry
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${DISPNAME}"
@@ -217,6 +218,7 @@ Section "Uninstall"
 
   Delete "$DESKTOP\${APPNAME}.lnk"
   Delete "$DESKTOP\${DISPNAME}.lnk"
+  Delete "$SMPROGRAMS\${DISPNAME}.lnk"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "AutoDarkModeX"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "AutoDarkModeX"
   RMDir /r "$APPDATA\AutoDarkModeX"
