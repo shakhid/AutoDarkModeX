@@ -25,7 +25,7 @@ namespace AutoDarkMode
         const string AppName = "AutoDarkModeX";
         const int TitleH = 40;
         const int WinW = 400;                       // window width (96 dpi units)
-        const int HeightWallOff = 534, HeightWallOn = 644;
+        const int HeightWallOff = 498, HeightWallOn = 592;
         int WinH = HeightWallOff;
 
         public const string Copyright = "Copyright (c) 2026 Created by Shax";
@@ -273,7 +273,7 @@ namespace AutoDarkMode
             };
 
             // ---- schedule card ----
-            schedCard = Add(this, new Card(), 12, 154, 376, 130);
+            schedCard = Add(this, new Card(), 12, 154, 376, 124);
             sched = Add(schedCard, new Segmented(), 14, 12, 348, 29);
             sched.Font = Fnt(8.5f, true);
             sched.Changed += delegate
@@ -295,27 +295,27 @@ namespace AutoDarkMode
             tLight.Changed += delegate { if (loading) return; S.LH = tLight.Hour; S.LM = tLight.Minute; S.Save(); Evaluate(true); };
             tDark.Changed += delegate { if (loading) return; S.DH = tDark.Hour; S.DM = tDark.Minute; S.Save(); Evaluate(true); };
 
-            line = Add(schedCard, new Timeline(), 14, 82, 348, 42);
+            line = Add(schedCard, new Timeline(), 14, 80, 348, 38);
             line.Font = Fnt(8f, false); line.SmallFont = Fnt(8f, false);
 
             // ---- options card ----
-            optCard = Add(this, new Card(), 12, 292, 376, 156);
-            optCard.Rows = 4; optCard.RowH = P(38); optCard.RowTop = P(2);
+            optCard = Add(this, new Card(), 12, 286, 376, 132);
+            optCard.Rows = 4; optCard.RowH = P(32); optCard.RowTop = P(2);
             for (int i = 0; i < 4; i++)
             {
                 int idx = i;
-                optLbl[i] = MakeLbl(optCard, 14, 2 + i * 38 + 6, 280, 26, 9f, false, false);
-                optTg[i] = Add(optCard, new Toggle(), 362 - 40, 2 + i * 38 + 9, 40, 21);
+                optLbl[i] = MakeLbl(optCard, 14, 2 + i * 32 + 3, 280, 26, 9f, false, false);
+                optTg[i] = Add(optCard, new Toggle(), 362 - 40, 2 + i * 32 + 6, 40, 21);
                 optTg[i].Changed += delegate { OptionChanged(idx); };
             }
 
             // ---- wallpaper card (off by default; the photos show only when it is on) ----
-            wallCard = Add(this, new Card(), 12, 456, 376, 44);
+            wallCard = Add(this, new Card(), 12, 426, 376, 42);
             wallLbl = MakeLbl(wallCard, 14, 8, 280, 26, 9f, false, false);
-            wallTg = Add(wallCard, new Toggle(), 322, 11, 40, 21);
+            wallTg = Add(wallCard, new Toggle(), 322, 10, 40, 21);
             wallTg.Changed += delegate { WallToggled(); };
-            thLight = Add(wallCard, new WallThumb { Light = true }, 14, 44, 169, 95);
-            thDark = Add(wallCard, new WallThumb { Light = false }, 193, 44, 169, 95);
+            thLight = Add(wallCard, new WallThumb { Light = true }, 14, 42, 169, 80);
+            thDark = Add(wallCard, new WallThumb { Light = false }, 193, 42, 169, 80);
             thLight.Click += delegate { PickWallpaper(true); };
             thDark.Click += delegate { PickWallpaper(false); };
 
@@ -853,10 +853,10 @@ namespace AutoDarkMode
         void ShowWallUI()
         {
             bool on = S.Wall;
-            wallCard.Height = P(on ? 152 : 44);
+            wallCard.Height = P(on ? 134 : 42);
             thLight.Visible = thDark.Visible = on;
             WinH = on ? HeightWallOn : HeightWallOff;
-            lnkAbout.Top = P(WinH - 28);
+            lnkAbout.Top = P(WinH - 26);
             if (IsHandleCreated) FitWindow(); else ClientSize = new Size(P(WinW), P(WinH));
             if (on) { thLight.SetImage(S.WallLight); thDark.SetImage(S.WallDark); }
         }

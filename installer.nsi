@@ -39,6 +39,7 @@ VIAddVersionKey "LegalCopyright"  "${COPYRIGHT}"
 Var Harden
 Var OldDir
 Var LegacyDir
+Var DeskChk
 
 !define MUI_ICON   "assets/app.ico"
 !define MUI_UNICON "assets/app.ico"
@@ -54,6 +55,9 @@ Var LegacyDir
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(STARTUPTEXT)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION EnableAutostart
+; third checkbox (checked by default): desktop shortcut - added in FinishShow
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE FinishLeave
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -94,6 +98,17 @@ LangString STARTUPTEXT ${LANG_ITALIAN} "Avvia con Windows"
 LangString STARTUPTEXT ${LANG_PORTUGUESEBR} "Iniciar com o Windows"
 LangString STARTUPTEXT ${LANG_POLISH} "Uruchamiaj z systemem Windows"
 LangString STARTUPTEXT ${LANG_TURKISH} "Windows ile başlat"
+LangString DESKTEXT ${LANG_ENGLISH} "Create a desktop shortcut"
+LangString DESKTEXT ${LANG_RUSSIAN} "Добавить ярлык на рабочий стол"
+LangString DESKTEXT ${LANG_FRENCH} "Créer un raccourci sur le bureau"
+LangString DESKTEXT ${LANG_DUTCH} "Snelkoppeling op het bureaublad maken"
+LangString DESKTEXT ${LANG_GERMAN} "Verknüpfung auf dem Desktop erstellen"
+LangString DESKTEXT ${LANG_UKRAINIAN} "Додати ярлик на робочий стіл"
+LangString DESKTEXT ${LANG_SPANISH} "Crear un acceso directo en el escritorio"
+LangString DESKTEXT ${LANG_ITALIAN} "Crea un collegamento sul desktop"
+LangString DESKTEXT ${LANG_PORTUGUESEBR} "Criar um atalho na área de trabalho"
+LangString DESKTEXT ${LANG_POLISH} "Utwórz skrót na pulpicie"
+LangString DESKTEXT ${LANG_TURKISH} "Masaüstü kısayolu oluştur"
 
 Function .onInit
   ; earlier AutoDarkModeX install: offer the same folder again
@@ -109,6 +124,42 @@ Function EnableAutostart
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "AutoDarkModeX" '"$INSTDIR\${APPEXE}" --tray'
   ; clear a "disabled" mark from Task Manager -> Startup apps
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "AutoDarkModeX"
+FunctionEnd
+
+; Adds the "desktop shortcut" checkbox under the other two on the finish page
+Function FinishShow
+  StrCpy $DeskChk ""
+  StrCmp $mui.FinishPage.ShowReadme "" done
+  System::Call '*(i,i,i,i,i,i,i,i) p .r1'
+  IntOp $2 $1 + 16
+  System::Call 'user32::GetWindowRect(p $mui.FinishPage.Run, p r1)'
+  System::Call 'user32::GetWindowRect(p $mui.FinishPage.ShowReadme, p r2)'
+  System::Call 'user32::MapWindowPoints(p 0, p $mui.FinishPage, p r1, i 4)'
+  System::Call '*$1(i .r3, i .r4, i, i, i .r5, i .r6, i .r7, i .r8)'
+  System::Free $1
+  ; $3,$4 = run left/top; $5,$6,$7,$8 = second checkbox left/top/right/bottom
+  IntOp $9 $6 - $4          ; distance between the checkboxes
+  IntOp $0 $6 + $9          ; top of the new one
+  IntOp $7 $7 - $5          ; width
+  IntOp $8 $8 - $6          ; height
+  System::Call 'user32::CreateWindowExW(i 0, w "BUTTON", w "$(DESKTEXT)", i 0x54012C03, i r5, i r0, i r7, i r8, p $mui.FinishPage, p 1300, p 0, p 0) p .s'
+  Pop $DeskChk
+  SendMessage $mui.FinishPage.ShowReadme ${WM_GETFONT} 0 0 $1
+  SendMessage $DeskChk ${WM_SETFONT} $1 1
+  SetCtlColors $DeskChk "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
+  SendMessage $DeskChk ${BM_SETCHECK} 1 0
+  done:
+FunctionEnd
+
+; The shortcut is made during the install; take it away again if the box was unticked
+Function FinishLeave
+  StrCmp $DeskChk "" done
+  SendMessage $DeskChk ${BM_GETCHECK} 0 0 $0
+  ${If} $0 != 1
+    SetShellVarContext current
+    Delete "$DESKTOP\${DISPNAME}.lnk"
+  ${EndIf}
+  done:
 FunctionEnd
 
 ; Start the app as the normal (non-elevated) user, so it edits the right HKCU

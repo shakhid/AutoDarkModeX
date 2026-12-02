@@ -1,5 +1,6 @@
 # Builds the installer and publishes a GitHub release whenever the VERSION file changes on main
-# (or when started by hand from the Actions tab). Nothing happens if that version is already released.
+# (or when started by hand from the Actions tab). A push does nothing if that version is already released;
+# started by hand, it rebuilds that version and replaces the installer and text of its release.
 # Release text: release-notes/<version>.md (e.g. release-notes/1.2.4.md).
 name: Release
 
@@ -26,8 +27,13 @@ jobs:
           ver=$(tr -d ' \r\n' < VERSION)
           echo "ver=$ver" >> "$GITHUB_OUTPUT"
           if gh release view "v$ver" >/dev/null 2>&1; then
-            echo "v$ver is already released - nothing to do"
-            echo "skip=1" >> "$GITHUB_OUTPUT"
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "v$ver exists - started by hand, so its installer and text are replaced"
+              echo "update=1" >> "$GITHUB_OUTPUT"
+            else
+              echo "v$ver is already released - nothing to do"
+              echo "skip=1" >> "$GITHUB_OUTPUT"
+            fi
           fi
 
       - name: Install build tools (Mono with .NET Framework 4.8 reference profile, NSIS)
@@ -49,5 +55,10 @@ jobs:
           ver="${{ steps.v.outputs.ver }}"
           notes="release-notes/$ver.md"
           [ -f "$notes" ] || { echo "AutoDarkModeX $ver" > /tmp/notes.md; notes=/tmp/notes.md; }
+          if [ "${{ steps.v.outputs.update }}" = "1" ]; then
+            gh release upload "v$ver" "AutoDarkModeX-Setup-$ver.exe" --clobber
+            gh release edit "v$ver" --notes-file "$notes"
+            exit 0
+          fi
           gh release create "v$ver" "AutoDarkModeX-Setup-$ver.exe" --target "$GITHUB_SHA" \
             --title "Auto Dark Mode X $ver" --notes-file "$notes" --latest
