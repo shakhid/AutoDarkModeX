@@ -190,13 +190,18 @@ Section "Install"
   File "assets/app.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
-  ${If} $Harden == 1
-    ; Administrators + SYSTEM: full control, Users: read & run (SIDs work in every Windows language)
-    nsExec::Exec 'icacls "$INSTDIR" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /C /Q'
+  ; Inside Program Files the folder simply keeps the normal Program Files permissions (only
+  ; administrators may change files; Windows' own apps such as the Start menu may read them) -
+  ; earlier versions replaced them, which made the Start menu hide the shortcut, so reset them.
+  ; Elsewhere a new folder is locked down: Administrators + SYSTEM full control, Users and
+  ; "All (restricted) application packages" read & run (SIDs work in every Windows language).
+  StrLen $1 "$PROGRAMFILES64\"
+  StrCpy $2 "$INSTDIR" $1
+  ${If} $2 == "$PROGRAMFILES64\"
+    nsExec::Exec 'icacls "$INSTDIR" /reset /T /C /Q'
+  ${ElseIf} $Harden == 1
+    nsExec::Exec 'icacls "$INSTDIR" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX *S-1-15-2-1:(OI)(CI)RX *S-1-15-2-2:(OI)(CI)RX /T /C /Q'
   ${EndIf}
-  ; "All application packages" + "All restricted application packages": read & run. The Start menu
-  ; runs as such an app and hides a shortcut whose program it cannot read (as Program Files allows by default)
-  nsExec::Exec 'icacls "$INSTDIR" /grant *S-1-15-2-1:(OI)(CI)RX *S-1-15-2-2:(OI)(CI)RX /C /Q'
 
   ; moved to a new folder: remove the program files from the old one (only our own files)
   ${If} $OldDir != ""
