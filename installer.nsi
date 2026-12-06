@@ -260,9 +260,9 @@ Section "Install"
   Delete "$SMPROGRAMS\${DISPNAME}.lnk"
   ; Desktop and Start menu shortcuts for all users (C:\ProgramData\...\Start Menu\Programs), like other programs
   SetShellVarContext all
-  CreateShortCut "$DESKTOP\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  CreateShortCut "$DESKTOP\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\${APPEXE}" 0
   CreateDirectory "$SMPROGRAMS\${DISPNAME}"
-  CreateShortCut "$SMPROGRAMS\${DISPNAME}\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  CreateShortCut "$SMPROGRAMS\${DISPNAME}\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\${APPEXE}" 0
   SetShellVarContext current
 
   ; Add / Remove Programs entry
