@@ -193,6 +193,9 @@ Section "Install"
     ; Administrators + SYSTEM: full control, Users: read & run (SIDs work in every Windows language)
     nsExec::Exec 'icacls "$INSTDIR" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F *S-1-5-32-545:(OI)(CI)RX /C /Q'
   ${EndIf}
+  ; "All application packages" + "All restricted application packages": read & run. The Start menu
+  ; runs as such an app and hides a shortcut whose program it cannot read (as Program Files allows by default)
+  nsExec::Exec 'icacls "$INSTDIR" /grant *S-1-15-2-1:(OI)(CI)RX *S-1-15-2-2:(OI)(CI)RX /C /Q'
 
   ; moved to a new folder: remove the program files from the old one (only our own files)
   ${If} $OldDir != ""
