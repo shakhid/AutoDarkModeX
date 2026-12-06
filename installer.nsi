@@ -156,8 +156,9 @@ Function FinishLeave
   StrCmp $DeskChk "" done
   SendMessage $DeskChk ${BM_GETCHECK} 0 0 $0
   ${If} $0 != 1
-    SetShellVarContext current
+    SetShellVarContext all
     Delete "$DESKTOP\${DISPNAME}.lnk"
+    SetShellVarContext current
   ${EndIf}
   done:
 FunctionEnd
@@ -248,9 +249,16 @@ Section "Install"
     Call EnableAutostart
 
   ; Desktop shortcut
+  ; shortcuts of earlier versions were made for the current user only
   Delete "$DESKTOP\${APPNAME}.lnk"
+  Delete "$DESKTOP\${DISPNAME}.lnk"
+  Delete "$SMPROGRAMS\${DISPNAME}.lnk"
+  ; Desktop and Start menu shortcuts for all users (C:\ProgramData\...\Start Menu\Programs), like other programs
+  SetShellVarContext all
   CreateShortCut "$DESKTOP\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
-  CreateShortCut "$SMPROGRAMS\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  CreateDirectory "$SMPROGRAMS\${DISPNAME}"
+  CreateShortCut "$SMPROGRAMS\${DISPNAME}\${DISPNAME}.lnk" "$INSTDIR\${APPEXE}" "" "$INSTDIR\app.ico" 0
+  SetShellVarContext current
 
   ; Add / Remove Programs entry
   WriteRegStr   HKLM "${UNINSTKEY}" "DisplayName"     "${DISPNAME}"
@@ -273,6 +281,11 @@ Section "Uninstall"
   Delete "$DESKTOP\${APPNAME}.lnk"
   Delete "$DESKTOP\${DISPNAME}.lnk"
   Delete "$SMPROGRAMS\${DISPNAME}.lnk"
+  SetShellVarContext all
+  Delete "$DESKTOP\${DISPNAME}.lnk"
+  Delete "$SMPROGRAMS\${DISPNAME}\${DISPNAME}.lnk"
+  RMDir "$SMPROGRAMS\${DISPNAME}"
+  SetShellVarContext current
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "AutoDarkModeX"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "AutoDarkModeX"
   RMDir /r "$APPDATA\AutoDarkModeX"
