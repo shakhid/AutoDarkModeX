@@ -40,6 +40,7 @@ Var Harden
 Var OldDir
 Var LegacyDir
 Var DeskChk
+Var StartChk
 
 !define MUI_ICON   "assets/app.ico"
 !define MUI_UNICON "assets/app.ico"
@@ -55,7 +56,7 @@ Var DeskChk
 !define MUI_FINISHPAGE_SHOWREADME ""
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(STARTUPTEXT)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION EnableAutostart
-; third checkbox (checked by default): desktop shortcut - added in FinishShow
+; third and fourth checkboxes (checked by default): desktop and Start menu shortcuts - added in FinishShow
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW FinishShow
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE FinishLeave
 !insertmacro MUI_PAGE_FINISH
@@ -109,6 +110,17 @@ LangString DESKTEXT ${LANG_ITALIAN} "Crea un collegamento sul desktop"
 LangString DESKTEXT ${LANG_PORTUGUESEBR} "Criar um atalho na área de trabalho"
 LangString DESKTEXT ${LANG_POLISH} "Utwórz skrót na pulpicie"
 LangString DESKTEXT ${LANG_TURKISH} "Masaüstü kısayolu oluştur"
+LangString STARTMENUTEXT ${LANG_ENGLISH} "Add to the Start menu"
+LangString STARTMENUTEXT ${LANG_RUSSIAN} "Добавить иконку в меню «Пуск»"
+LangString STARTMENUTEXT ${LANG_FRENCH} "Ajouter au menu Démarrer"
+LangString STARTMENUTEXT ${LANG_DUTCH} "Toevoegen aan het menu Start"
+LangString STARTMENUTEXT ${LANG_GERMAN} "Zum Startmenü hinzufügen"
+LangString STARTMENUTEXT ${LANG_UKRAINIAN} "Додати іконку в меню «Пуск»"
+LangString STARTMENUTEXT ${LANG_SPANISH} "Agregar al menú Inicio"
+LangString STARTMENUTEXT ${LANG_ITALIAN} "Aggiungi al menu Start"
+LangString STARTMENUTEXT ${LANG_PORTUGUESEBR} "Adicionar ao menu Iniciar"
+LangString STARTMENUTEXT ${LANG_POLISH} "Dodaj do menu Start"
+LangString STARTMENUTEXT ${LANG_TURKISH} "Başlat menüsüne ekle"
 
 Function .onInit
   ; earlier AutoDarkModeX install: offer the same folder again
@@ -129,6 +141,7 @@ FunctionEnd
 ; Adds the "desktop shortcut" checkbox under the other two on the finish page
 Function FinishShow
   StrCpy $DeskChk ""
+  StrCpy $StartChk ""
   StrCmp $mui.FinishPage.ShowReadme "" done
   System::Call '*(i,i,i,i,i,i,i,i) p .r1'
   IntOp $2 $1 + 16
@@ -148,16 +161,31 @@ Function FinishShow
   SendMessage $DeskChk ${WM_SETFONT} $1 1
   SetCtlColors $DeskChk "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
   SendMessage $DeskChk ${BM_SETCHECK} 1 0
+  ; fourth checkbox: Start menu shortcut, one row lower
+  IntOp $0 $0 + $9
+  System::Call 'user32::CreateWindowExW(i 0, w "BUTTON", w "$(STARTMENUTEXT)", i 0x54012C03, i r5, i r0, i r7, i r8, p $mui.FinishPage, p 1301, p 0, p 0) p .s'
+  Pop $StartChk
+  SendMessage $StartChk ${WM_SETFONT} $1 1
+  SetCtlColors $StartChk "${MUI_TEXTCOLOR}" "${MUI_BGCOLOR}"
+  SendMessage $StartChk ${BM_SETCHECK} 1 0
   done:
 FunctionEnd
 
-; The shortcut is made during the install; take it away again if the box was unticked
+; The shortcuts are made during the install; take them away again if a box was unticked
 Function FinishLeave
   StrCmp $DeskChk "" done
   SendMessage $DeskChk ${BM_GETCHECK} 0 0 $0
   ${If} $0 != 1
     SetShellVarContext all
     Delete "$DESKTOP\${DISPNAME}.lnk"
+    SetShellVarContext current
+  ${EndIf}
+  StrCmp $StartChk "" done
+  SendMessage $StartChk ${BM_GETCHECK} 0 0 $0
+  ${If} $0 != 1
+    SetShellVarContext all
+    Delete "$SMPROGRAMS\${DISPNAME}\${DISPNAME}.lnk"
+    RMDir "$SMPROGRAMS\${DISPNAME}"
     SetShellVarContext current
   ${EndIf}
   done:
